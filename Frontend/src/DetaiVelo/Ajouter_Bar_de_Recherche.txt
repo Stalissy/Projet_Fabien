@@ -1,0 +1,6 @@
+Pour ajouter un nouveau champ (ex: "frein"), il suffit de :
+
+    Ajouter une entrée dans CONFIG dans SearchBar.tsx
+    Ajouter SearchType dans le type union
+    Ajouter un <SearchBar type="frein" .../> dans DetailVelo.tsx
+    Ajouter l'endpoint backend

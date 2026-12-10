@@ -1,0 +1,33 @@
+Tester les ID 19165 à 19143
+
+
+
+`NBS_VELO` (
+  `ID` int(11) NOT NULL,
+  `IDClientNBS` int(11) DEFAULT NULL,
+  `IDClient` varchar(255) DEFAULT NULL,
+  `Type` varchar(255) DEFAULT NULL,
+  `Genre` varchar(15) DEFAULT NULL,
+  `Electrique` bit(1) DEFAULT NULL,
+  `TypeVelo` varchar(255) DEFAULT NULL,
+  `Couleur` varchar(255) DEFAULT NULL,
+  `Marque` varchar(255) DEFAULT NULL,
+  `Modele` varchar(255) DEFAULT NULL,
+  `Distinction` varchar(255) DEFAULT NULL,
+  `TailleRoue` varchar(15) DEFAULT NULL,
+  `InfoSup` varchar(255) DEFAULT NULL,
+  `IDFluxVelo` int(11) DEFAULT NULL,
+  `NoVeloParc` varchar(255) DEFAULT NULL,
+  `Fourche` varchar(255) DEFAULT NULL,
+  `NoRoue` varchar(255) DEFAULT NULL,
+  `NoOccasion` varchar(255) DEFAULT NULL,
+  `Frein` varchar(25) DEFAULT NULL,
+  `PneuAvant` varchar(25) DEFAULT NULL,
+  `PneuAvantETRTO` varchar(25) DEFAULT NULL,
+  `PneuArriere` varchar(25) DEFAULT NULL,
+  `PneuArriereETRTO` varchar(25) DEFAULT NULL,
+  `Pedalier` varchar(25) DEFAULT NULL,
+  `PedalierDenture` varchar(25) DEFAULT NULL,
+  `Pignon` varchar(25) DEFAULT NULL,
+  `PignonNb` varchar(25) DEFAULT NULL,
+  `PignonDenture` varchar(25) DEFAULT NULL

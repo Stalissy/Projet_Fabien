@@ -1,0 +1,51 @@
+Requete DB
+-------------------------------
+JPA ou JDBC ?
+Les avantages concrets
+
+    Productivité : le CRUD de base (create, read, update, delete) est gratuit avec JpaRepository. Pas une ligne de SQL pour 80 % des cas.
+    Gestion du cycle de vie : cache de premier niveau, détection des changements (dirty checking), transactions intégrées à Spring.
+    Portabilité : si tu migres de MariaDB vers PostgreSQL, tu changes l'URL de connexion et le driver. Le reste du code ne bouge pas (ou presque).
+    Sécurité : les requêtes dérivées (findByNomContaining) et JPQL évitent les injections SQL par construction.
+    Associations : @OneToMany, @ManyToOne gèrent les jointures automatiquement. En JDBC, tu écris les JOIN et reconstruis l'objet parent-enfant à la main.
+
+Quand JDBC pur reste pertinent
+
+    Requêtes complexes : rapports analytiques, agrégations multi-tables avec des WINDOW FUNCTION. Hibernate génère alors du SQL sous-optimal.
+    Performance critique : traitement par lots de millions de lignes, JdbcTemplate.batchUpdate() est plus rapide.
+    SQL spécifique MariaDB : fonctions propriétaires, JSON_TABLE, hints d'index.
+    Lisibilité : certains développeurs préfèrent voir exactement le SQL exécuté.
+	
+	
+// Avec JPA
+List<Utilisateur> actifs = userRepository.findByActifTrue();
+
+// Avec JDBC pur
+String sql = "SELECT id, nom, email, actif FROM utilisateurs WHERE actif = 1";
+try (PreparedStatement ps = connection.prepareStatement(sql);
+     ResultSet rs = ps.executeQuery()) {
+    List<Utilisateur> result = new ArrayList<>();
+    while (rs.next()) {
+        Utilisateur u = new Utilisateur();
+        u.setId(rs.getLong("id"));
+        u.setNom(rs.getString("nom"));
+        u.setEmail(rs.getString("email"));
+        u.setActif(rs.getBoolean("actif"));
+        result.add(u);
+    }
+    return result;
+}
+
+
+Critère						JPA/Hibernate			JDBC pur
+Vitesse de développement	Élevée					Faible
+Contrôle du SQL				Indirect				Total
+Performance brute			Bonne (sauf N+1)		Maximale
+Courbe d'apprentissage		Plus raide au début		Plus simple
+Maintenance sur gros projet	Meilleure				Dépend de la rigueur
+
+
+Trop de requête vers maria DB
+--------------------------------------------------------------------------------------
+Il faut désactiver spring.jpa.open-in-view=true
+Est-ce bien la pratique courante ?
