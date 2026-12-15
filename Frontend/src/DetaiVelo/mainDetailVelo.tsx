@@ -3,49 +3,37 @@ import SearchBar from "./SearchBar";
 import VeloList from "./VeloList";
 import VeloDetail from "./VeloDetail";
 
-// Type partagé entre les composants : structure d'un vélo
-export type Velo = {
-  id: number;
-  NBS_VELO: string;
-  NBS_VELO_COULEUR: string;
-  NBS_VELO_DISTINCTION: string;
-  NBS_VELO_FOURCHE: string;
-  NBS_VELO_FREIN: string;
-  NBS_VELO_GENRE: string;
-  NBS_VELO_MARQUE: string;
-  NBS_VELO_MODELE: string;
-  NBS_VELO_PEDALIER: string;
-  NBS_VELO_PIGNON: string;
-  NBS_VELO_PNEU: string;
-  NBS_VELO_TAILLEROUE: string;
-  NBS_VELO_TYPE: string;
-  NBS_VELO_TYPEVELO: string;
-  Plaque_Imatriculation: string;
-};
+// ── Source unique de vérité : clé Velo → nom de colonne API ──
+const COLONNES = {
+  NBS_VELO_COULEUR: "couleur",
+  NBS_VELO_DISTINCTION: "distinction",
+  NBS_VELO_FOURCHE: "fourche",
+  NBS_VELO_FREIN: "frein",
+  NBS_VELO_GENRE: "genre",
+  NBS_VELO_MARQUE: "marque",
+  NBS_VELO_MODELE: "modele",
+  NBS_VELO_PEDALIER: "pedalier",
+  NBS_VELO_PIGNON: "pignon",
+  NBS_VELO_PNEU: "pneuAvant",
+  NBS_VELO_TAILLEROUE: "tailleRoue",
+  NBS_VELO_TYPE: "type",
+  NBS_VELO_TYPEVELO: "typeVelo",
+  Plaque_Imatriculation: "idImmatriculation",
+} as const;
 
-// Mapping : colonnes DB (camelCase API) → clés du type Velo
+// Type dérivé : id (number) + toutes les clés de COLONNES (string)
+export type Velo = { id: number } & { [K in keyof typeof COLONNES]: string };
+
+// Mapper généré : on parcourt la table au lieu de tout réécrire
 function mapper(v: any): Velo {
-  return {
-    id: v.id,
-    NBS_VELO: String(v.id),
-    NBS_VELO_COULEUR: v.couleur ?? "",
-    NBS_VELO_DISTINCTION: v.distinction ?? "",
-    NBS_VELO_FOURCHE: v.fourche ?? "",
-    NBS_VELO_FREIN: v.frein ?? "",
-    NBS_VELO_GENRE: v.genre ?? "",
-    NBS_VELO_MARQUE: v.marque ?? "",
-    NBS_VELO_MODELE: v.modele ?? "",
-    NBS_VELO_PEDALIER: v.pedalier ?? "",
-    NBS_VELO_PIGNON: v.pignon ?? "",
-    NBS_VELO_PNEU: v.pneuAvant ?? "",
-    NBS_VELO_TAILLEROUE: v.tailleRoue ?? "",
-    NBS_VELO_TYPE: v.type ?? "",
-    NBS_VELO_TYPEVELO: v.typeVelo ?? "",
-    Plaque_Imatriculation: v.Plaque_Imatriculation ?? "",
-  };
+  const base: Record<string, string> = { NBS_VELO: String(v.id) };
+  for (const [cle, colonne] of Object.entries(COLONNES)) {
+    base[cle] = v[colonne] ?? "";
+  }
+  return { id: v.id, ...base } as Velo;
 }
 
-// ── Hook : toute la logique de recherche (états + fetch) ──
+// ── Hook : toute la logique de recherche ──
 function useRechercheVelo() {
   const [resultats, setResultats] = useState<Velo[]>([]);
   const [veloSelectionne, setVeloSelectionne] = useState<Velo | null>(null);
@@ -58,7 +46,6 @@ function useRechercheVelo() {
   const [genre, setGenre] = useState("");
   const [imatriculation, setImatriculation] = useState("");
 
-  // CAS 1 — par ID (l'API renvoie un objet)
   const chercherParId = (num: number) => {
     fetch(`/api/NBS_VELO/${num}`)
       .then((r) => {
@@ -77,7 +64,6 @@ function useRechercheVelo() {
       .catch(() => setErreur("Aucun vélo trouvé"));
   };
 
-  // CAS 2 — par critères combinés (l'API renvoie une liste)
   const chercherParCriteres = () => {
     const params = new URLSearchParams();
     if (marque) params.append("marque", marque);
@@ -110,7 +96,6 @@ function useRechercheVelo() {
       .catch(() => setErreur("Impossible de contacter le serveur"));
   };
 
-  // Point d'entrée : ID prioritaire, sinon critères
   const chercher = () => {
     setErreur("");
     if (id !== "") {
@@ -146,15 +131,23 @@ function useRechercheVelo() {
   };
 }
 
-// ── Sous-composant : rendu des champs de recherche ──
-function ZoneRecherche({ onChercher }: { onChercher: () => void }) {
-  const r = useRechercheVelo();
-  return null; // placeholder (voir composant principal)
-}
-
-// ── Composant principal : assemblage ──
+// ── Composant principal ──
 function DetailVelo() {
   const r = useRechercheVelo();
+
+  // Liste des champs de recherche (évite de répéter 6 fois <SearchBar>)
+  const champs = [
+    { type: "id", value: r.id, onChange: r.setId },
+    { type: "marque", value: r.marque, onChange: r.setMarque },
+    { type: "couleur", value: r.couleur, onChange: r.setCouleur },
+    { type: "modele", value: r.modele, onChange: r.setModele },
+    { type: "genre", value: r.genre, onChange: r.setGenre },
+    {
+      type: "imatriculation",
+      value: r.imatriculation,
+      onChange: r.setImatriculation,
+    },
+  ] as const;
 
   return (
     <div style={{ padding: "1.5rem", maxWidth: "100vw", margin: "0 auto" }}>
@@ -176,43 +169,15 @@ function DetailVelo() {
           marginBottom: "1rem",
         }}
       >
-        <SearchBar
-          type="id"
-          value={r.id}
-          onChange={r.setId}
-          onEnter={r.chercher}
-        />
-        <SearchBar
-          type="marque"
-          value={r.marque}
-          onChange={r.setMarque}
-          onEnter={r.chercher}
-        />
-        <SearchBar
-          type="couleur"
-          value={r.couleur}
-          onChange={r.setCouleur}
-          onEnter={r.chercher}
-        />
-        <SearchBar
-          type="modele"
-          value={r.modele}
-          onChange={r.setModele}
-          onEnter={r.chercher}
-        />
-        <SearchBar
-          type="genre"
-          value={r.genre}
-          onChange={r.setGenre}
-          onEnter={r.chercher}
-        />
-        {/* ✅ corrigé : setImatriculation */}
-        <SearchBar
-          type="imatriculation"
-          value={r.imatriculation}
-          onChange={r.setImatriculation}
-          onEnter={r.chercher}
-        />
+        {champs.map((c) => (
+          <SearchBar
+            key={c.type}
+            type={c.type}
+            value={c.value}
+            onChange={c.onChange}
+            onEnter={r.chercher}
+          />
+        ))}
         <div>
           <button onClick={r.chercher} style={{ padding: "0.5rem 1.5rem" }}>
             Chercher

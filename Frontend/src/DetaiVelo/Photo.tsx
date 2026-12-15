@@ -2,7 +2,15 @@
 import { useState, useEffect, useCallback } from "react";
 
 // URL de base du backend Spring Boot (controller NBS_DOSSIERController, @RequestMapping("/api/velos"))
-const API_URL = "http://localhost:8080/api/velos";
+// src/api.ts
+export const API_URL = "/api/velos";
+
+// Helper : fetch + contrôle HTTP + parse JSON (élimine la répétition)
+export async function getJson<T>(url: string): Promise<T> {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`Erreur HTTP ${r.status} (${url})`);
+  return r.json();
+}
 
 // Ligne renvoyée par GET /api/velos/{id}/dossiers (projection NBS_DOSSIERDetailDTO)
 interface DossierDetail {

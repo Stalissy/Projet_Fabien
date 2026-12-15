@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { splitValeurs } from "./utils";
 
 /* Trouve la valeur d'une clé dont le nom finit par `suffixe` (insensible à la casse).
 Exemple : findValue(item, "libelle") renvoie la valeur de "libelle",
@@ -39,10 +40,7 @@ function Select({ DB, INI }: { DB: string; INI: string }) {
           // On récupère le libellé (clé détectée automatiquement),
           // on éclate les valeurs composées ("Noir;Rouge" → ["Noir", "Rouge"]),
           // on retire les espaces et on ignore les morceaux vides
-          const morceaux = findValue(item, "libelle")
-            .split(";")
-            .map((m) => m.trim())
-            .filter(Boolean);
+          const morceaux = splitValeurs(item.libelle);
 
           // Pour chaque morceau, on l'ajoute s'il n'a pas déjà été vu (en ignorant la casse)
           morceaux.forEach((m) => {

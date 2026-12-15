@@ -92,6 +92,12 @@ public class NBS_VELO {
     @Column(name = "PignonDenture")
     private String pignonDenture;
 
+    @Column(name = "id_immatriculation")
+    private String idImmatriculation;
+
+    @Column(name = "id_immatriculation_ancien")
+    private String idImmatriculationAncien;
+
     // getters & setters (générés par l'IDE : Alt+Insert → Getters and Setters)
     public Integer getId() { return id; }
     public void setId(Integer id) { this.id = id; }
@@ -149,4 +155,8 @@ public class NBS_VELO {
     public void setPignonNb(String pignonNb) { this.pignonNb = pignonNb; }
     public String getPignonDenture() { return pignonDenture; }
     public void setPignonDenture(String pignonDenture) { this.pignonDenture = pignonDenture; }
+    public String getIdImmatriculation() { return idImmatriculation; }
+    public void setIdImmatriculation(String idImmatriculation) { this.idImmatriculation = idImmatriculation; }
+    public String getIdImmatriculationAncien() { return idImmatriculationAncien; }
+    public void setIdImmatriculationAncien(String idImmatriculationAncien) { this.idImmatriculationAncien = idImmatriculationAncien; }
 }
