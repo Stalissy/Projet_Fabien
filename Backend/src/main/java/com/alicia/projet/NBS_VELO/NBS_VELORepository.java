@@ -13,11 +13,13 @@ public interface NBS_VELORepository extends JpaRepository<NBS_VELO, Integer> {
            "(:marque IS NULL OR LOWER(v.marque) LIKE LOWER(CONCAT('%', :marque, '%'))) AND " +
            "(:couleur IS NULL OR LOWER(v.couleur) LIKE LOWER(CONCAT('%', :couleur, '%'))) AND " +
            "(:modele IS NULL OR LOWER(v.typeVelo) LIKE LOWER(CONCAT('%', :modele, '%'))) AND " +
-           "(:genre IS NULL OR LOWER(v.genre) LIKE LOWER(CONCAT('%', :genre, '%')))")
+           "(:genre IS NULL OR LOWER(v.genre) LIKE LOWER(CONCAT('%', :genre, '%'))) AND " +
+           "(:imatriculation IS NULL OR LOWER(v.idImmatriculation) LIKE LOWER(CONCAT('%', :imatriculation, '%')))")
     List<NBS_VELO> search(
             @Param("marque") String marque,
             @Param("couleur") String couleur,
             @Param("modele") String modele,
-            @Param("genre") String genre
+            @Param("genre") String genre,
+            @Param("imatriculation") String imatriculation
     );
 }

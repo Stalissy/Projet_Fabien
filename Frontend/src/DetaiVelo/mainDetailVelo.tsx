@@ -45,6 +45,7 @@ function useRechercheVelo() {
   const [modele, setModele] = useState("");
   const [genre, setGenre] = useState("");
   const [imatriculation, setImatriculation] = useState("");
+  const [filtreImmat, setFiltreImmat] = useState("tous"); // "tous" | "avec" | "sans"
 
   const chercherParId = (num: number) => {
     fetch(`/api/NBS_VELO/${num}`)
@@ -71,6 +72,7 @@ function useRechercheVelo() {
     if (modele) params.append("modele", modele);
     if (genre) params.append("genre", genre);
     if (imatriculation) params.append("imatriculation", imatriculation);
+    if (filtreImmat !== "tous") params.append("immat", filtreImmat);
 
     if (params.toString() === "") {
       setErreur("Saisissez au moins un critère de recherche");
@@ -128,6 +130,8 @@ function useRechercheVelo() {
     imatriculation,
     setImatriculation,
     chercher,
+    filtreImmat,
+    setFiltreImmat,
   };
 }
 
@@ -178,6 +182,17 @@ function DetailVelo() {
             onEnter={r.chercher}
           />
         ))}
+        <label style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+          Immatriculation :
+          <select
+            value={r.filtreImmat}
+            onChange={(e) => r.setFiltreImmat(e.target.value)}
+          >
+            <option value="tous">Peu importe</option>
+            <option value="avec">Avec</option>
+            <option value="sans">Sans</option>
+          </select>
+        </label>
         <div>
           <button onClick={r.chercher} style={{ padding: "0.5rem 1.5rem" }}>
             Chercher

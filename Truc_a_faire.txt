@@ -37,3 +37,29 @@ Pouvoir modifier les informations et écrire les informations dans la base de do
 Afficher les noms et prénom des propriétaire du vélo
 Prendre le champ DOS_NoClient de la table dossier
 Interroger la table NBS_Client pour obtenir le nom et le prénom
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TEMP DE TAF
+14/12/2026 : 2h
+14/12/2026 : 1h

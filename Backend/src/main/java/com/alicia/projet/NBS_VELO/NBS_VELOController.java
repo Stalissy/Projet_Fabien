@@ -33,14 +33,30 @@ public class NBS_VELOController {
             @RequestParam(required = false) String marque,
             @RequestParam(required = false) String couleur,
             @RequestParam(required = false) String modele,
-            @RequestParam(required = false) String genre) {
+            @RequestParam(required = false) String genre,
+            @RequestParam(required = false) String imatriculation,   // texte (déjà là)
+            @RequestParam(required = false) String immat) {          // "avec"/"sans" (nouveau)
 
-        // Convertit les valeurs vides en null pour la requête JPQL
         String m = (marque != null && !marque.isEmpty()) ? marque : null;
         String c = (couleur != null && !couleur.isEmpty()) ? couleur : null;
         String mo = (modele != null && !modele.isEmpty()) ? modele : null;
         String g = (genre != null && !genre.isEmpty()) ? genre : null;
+        String im = (imatriculation != null && !imatriculation.isEmpty()) ? imatriculation : null;
 
-        return repository.search(m, c, mo, g);
+        // 1) recherche SQL classique (le texte est déjà géré par le repository)
+        List<NBS_VELO> resultats = repository.search(m, c, mo, g, im);
+
+        // 2) filtre présence/absence appliqué en plus
+        if ("avec".equals(immat)) {
+            resultats = resultats.stream()
+                .filter(v -> v.getIdImmatriculation() != null && !v.getIdImmatriculation().isBlank())
+                .toList();
+        } else if ("sans".equals(immat)) {
+            resultats = resultats.stream()
+                .filter(v -> v.getIdImmatriculation() == null || v.getIdImmatriculation().isBlank())
+                .toList();
+        }
+
+        return resultats;
     }
 }
