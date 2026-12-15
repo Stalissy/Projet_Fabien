@@ -1,5 +1,11 @@
 // Types de recherche supportés
-export type SearchType = "id" | "marque" | "couleur" | "modele" | "genre";
+export type SearchType =
+  | "id"
+  | "marque"
+  | "couleur"
+  | "modele"
+  | "genre"
+  | "imatriculation";
 
 // Configuration par type : libellé + placeholder
 const CONFIG: Record<SearchType, { label: string; placeholder: string }> = {
@@ -8,6 +14,7 @@ const CONFIG: Record<SearchType, { label: string; placeholder: string }> = {
   couleur: { label: "Couleur", placeholder: "Couleur (ex: Rouge)" },
   modele: { label: "Modèle", placeholder: "Modèle (ex: VTT)" },
   genre: { label: "Genre", placeholder: "Genre (ex: Homme)" },
+  imatriculation: { label: "Plaque d'imatriculation", placeholder: "n°" },
 };
 
 // Props du composant

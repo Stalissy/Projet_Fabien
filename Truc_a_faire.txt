@@ -1,0 +1,39 @@
+Pour afficher Image, récup n° dossier velo dans la table NBS_DOSSIER 
+Cherche le répertoir qui correspond au n° de dossier dans X:\BB-ARCHIVES-CLIENTS-PHOTOS 
+Afficher la photo du vélo 02_VOTRE-VELO 
+Plusieur dossier possible par vélo (Afficher toute les photo + n°dossier + date)
+
+Créer dans la base de prod les nouveaux champs
+- NBS_DOSSIER : DOS_type_reparation (VARCHAR 25)
+- NBS VELO : id_immatriculation (VARCHAR 35)
+- NBS VELO : id_immatriculation_ancien (VARCHAR 35)
+
+
+
+
+Afficher VOTRE-VELO.png(02), ZOOM-VEL_...(03) et SORTIE-VELO(04)
+Trouver tout les dossier d'un vélo
+Afficher par ordreé décroissant
+Afficher la date du dossier
+Table NBS_DOSSIER
+Colonne DOS_NoVelo
+Exemple avec le vélo 175
+
+Ajouter les deux champs id_immatriculation et id_immatriculation_ancien
+
+Dans les champs de recherche, ajouter une liste de choix
+ID immatriculation Vide/OUI/NON
+- Vide : on ne s'ocuppe pas de ce critère
+- OUI : ajouter comme critère uniquement les vélos qui possède un id_immatriculation
+- NON : ajouter comme critère uniquement les vélos quine  possède pas un id_immatriculation
+Cela permet de rechercher les vélos qui ont un n'ont pas un ID d'immatriculation
+Ne rechercher quesur le champ id_immatriculation et pas sur le champ id_immatriculation_ancien
+
+
+
+Pouvoir modifier les informations et écrire les informations dans la base de donnée
+
+
+Afficher les noms et prénom des propriétaire du vélo
+Prendre le champ DOS_NoClient de la table dossier
+Interroger la table NBS_Client pour obtenir le nom et le prénom

@@ -1,14 +1,12 @@
 import { useState } from "react";
-// Import des sous-composants : barre de recherche, liste de résultats, détail
 import SearchBar from "./SearchBar";
 import VeloList from "./VeloList";
 import VeloDetail from "./VeloDetail";
 
 // Type partagé entre les composants : structure d'un vélo
-// (les clés correspondent aux colonnes de la table NBS_VELO)
 export type Velo = {
-  id: number; // identifiant numérique (clé primaire)
-  NBS_VELO: string; // n° de vélo (affiché)
+  id: number;
+  NBS_VELO: string;
   NBS_VELO_COULEUR: string;
   NBS_VELO_DISTINCTION: string;
   NBS_VELO_FOURCHE: string;
@@ -22,15 +20,14 @@ export type Velo = {
   NBS_VELO_TAILLEROUE: string;
   NBS_VELO_TYPE: string;
   NBS_VELO_TYPEVELO: string;
-  photo: string;
+  Plaque_Imatriculation: string;
 };
 
-// Mapping : colonnes DB (camelCase renvoyées par l'API) → clés du type Velo
-// Le ?? "" évite les undefined si une colonne est absente du JSON
+// Mapping : colonnes DB (camelCase API) → clés du type Velo
 function mapper(v: any): Velo {
   return {
     id: v.id,
-    NBS_VELO: String(v.id), // l'ID numérique devient le n° de vélo (string)
+    NBS_VELO: String(v.id),
     NBS_VELO_COULEUR: v.couleur ?? "",
     NBS_VELO_DISTINCTION: v.distinction ?? "",
     NBS_VELO_FOURCHE: v.fourche ?? "",
@@ -40,75 +37,60 @@ function mapper(v: any): Velo {
     NBS_VELO_MODELE: v.modele ?? "",
     NBS_VELO_PEDALIER: v.pedalier ?? "",
     NBS_VELO_PIGNON: v.pignon ?? "",
-    NBS_VELO_PNEU: v.pneuAvant ?? "", // la colonne "pneu" vient de PneuAvant
+    NBS_VELO_PNEU: v.pneuAvant ?? "",
     NBS_VELO_TAILLEROUE: v.tailleRoue ?? "",
     NBS_VELO_TYPE: v.type ?? "",
     NBS_VELO_TYPEVELO: v.typeVelo ?? "",
-    photo: v.photo ?? "",
+    Plaque_Imatriculation: v.Plaque_Imatriculation ?? "",
   };
 }
 
-// Composant principal : barre de recherche + layout liste (30%) / détail (70%)
-function DetailVelo() {
-  // Liste des vélos renvoyés par la recherche
+// ── Hook : toute la logique de recherche (états + fetch) ──
+function useRechercheVelo() {
   const [resultats, setResultats] = useState<Velo[]>([]);
-  // Vélo actuellement sélectionné (affiché dans le détail)
   const [veloSelectionne, setVeloSelectionne] = useState<Velo | null>(null);
+  const [erreur, setErreur] = useState("");
 
-  // Valeurs saisies dans chaque champ de recherche
   const [id, setId] = useState("");
   const [marque, setMarque] = useState("");
   const [couleur, setCouleur] = useState("");
   const [modele, setModele] = useState("");
   const [genre, setGenre] = useState("");
+  const [imatriculation, setImatriculation] = useState("");
 
-  // Message d'erreur affiché en rouge
-  const [erreur, setErreur] = useState("");
+  // CAS 1 — par ID (l'API renvoie un objet)
+  const chercherParId = (num: number) => {
+    fetch(`/api/NBS_VELO/${num}`)
+      .then((r) => {
+        if (!r.ok) throw new Error("Erreur serveur");
+        return r.json();
+      })
+      .then((v: any) => {
+        if (!v) {
+          setErreur("Vélo introuvable");
+          return;
+        }
+        const mapped = mapper(v);
+        setResultats([mapped]);
+        setVeloSelectionne(mapped);
+      })
+      .catch(() => setErreur("Aucun vélo trouvé"));
+  };
 
-  // Lance la recherche selon les critères saisis
-  const chercher = () => {
-    setErreur(""); // on efface toute erreur précédente
-
-    // CAS 1 — Recherche par ID (prioritaire si le champ ID est rempli)
-    if (id !== "") {
-      const num = parseInt(id, 10); // conversion texte → nombre
-      if (isNaN(num)) {
-        setErreur("ID invalide"); // texte non numérique
-        return;
-      }
-      // Un seul vélo : l'API renvoie un objet (pas une liste)
-      fetch(`/api/NBS_VELO/${num}`)
-        .then((r) => {
-          if (!r.ok) throw new Error("Erreur serveur");
-          return r.json();
-        })
-        .then((v: any) => {
-          if (!v) {
-            setErreur("Vélo introuvable"); // l'ID n'existe pas
-            return;
-          }
-          const mapped = mapper(v);
-          setResultats([mapped]); // liste d'un seul élément
-          setVeloSelectionne(mapped);
-        })
-        .catch(() => setErreur("Impossible de contacter le serveur"));
-      return; // on sort, pas de recherche par critères
-    }
-
-    // CAS 2 — Recherche par critères combinés (marque, couleur, modèle, genre)
+  // CAS 2 — par critères combinés (l'API renvoie une liste)
+  const chercherParCriteres = () => {
     const params = new URLSearchParams();
-    if (marque) params.append("marque", marque); // on n'ajoute que les champs non vides
+    if (marque) params.append("marque", marque);
     if (couleur) params.append("couleur", couleur);
     if (modele) params.append("modele", modele);
     if (genre) params.append("genre", genre);
+    if (imatriculation) params.append("imatriculation", imatriculation);
 
-    // Aucun critère saisi → on ne cherche pas
     if (params.toString() === "") {
       setErreur("Saisissez au moins un critère de recherche");
       return;
     }
 
-    // L'API renvoie une liste de vélos correspondant à TOUS les critères (AND)
     fetch(`/api/NBS_VELO/search?${params.toString()}`)
       .then((r) => {
         if (!r.ok) throw new Error("Erreur serveur");
@@ -121,16 +103,61 @@ function DetailVelo() {
           setVeloSelectionne(null);
           return;
         }
-        const mapped = liste.map(mapper); // on convertit chaque ligne
+        const mapped = liste.map(mapper);
         setResultats(mapped);
-        setVeloSelectionne(mapped[0]); // on sélectionne le premier résultat
+        setVeloSelectionne(mapped[0]);
       })
       .catch(() => setErreur("Impossible de contacter le serveur"));
   };
 
+  // Point d'entrée : ID prioritaire, sinon critères
+  const chercher = () => {
+    setErreur("");
+    if (id !== "") {
+      const num = parseInt(id, 10);
+      if (isNaN(num)) {
+        setErreur("ID invalide");
+        return;
+      }
+      chercherParId(num);
+      return;
+    }
+    chercherParCriteres();
+  };
+
+  return {
+    resultats,
+    veloSelectionne,
+    setVeloSelectionne,
+    erreur,
+    id,
+    setId,
+    marque,
+    setMarque,
+    couleur,
+    setCouleur,
+    modele,
+    setModele,
+    genre,
+    setGenre,
+    imatriculation,
+    setImatriculation,
+    chercher,
+  };
+}
+
+// ── Sous-composant : rendu des champs de recherche ──
+function ZoneRecherche({ onChercher }: { onChercher: () => void }) {
+  const r = useRechercheVelo();
+  return null; // placeholder (voir composant principal)
+}
+
+// ── Composant principal : assemblage ──
+function DetailVelo() {
+  const r = useRechercheVelo();
+
   return (
     <div style={{ padding: "1.5rem", maxWidth: "100vw", margin: "0 auto" }}>
-      {/* Titre de la page */}
       <h2
         style={{
           marginBottom: "1.25rem",
@@ -141,7 +168,6 @@ function DetailVelo() {
         Détail Vélo
       </h2>
 
-      {/* Barres de recherche (une par critère) + bouton unique */}
       <div
         style={{
           display: "flex",
@@ -150,53 +176,60 @@ function DetailVelo() {
           marginBottom: "1rem",
         }}
       >
-        <SearchBar type="id" value={id} onChange={setId} onEnter={chercher} />
+        <SearchBar
+          type="id"
+          value={r.id}
+          onChange={r.setId}
+          onEnter={r.chercher}
+        />
         <SearchBar
           type="marque"
-          value={marque}
-          onChange={setMarque}
-          onEnter={chercher}
+          value={r.marque}
+          onChange={r.setMarque}
+          onEnter={r.chercher}
         />
         <SearchBar
           type="couleur"
-          value={couleur}
-          onChange={setCouleur}
-          onEnter={chercher}
+          value={r.couleur}
+          onChange={r.setCouleur}
+          onEnter={r.chercher}
         />
         <SearchBar
           type="modele"
-          value={modele}
-          onChange={setModele}
-          onEnter={chercher}
+          value={r.modele}
+          onChange={r.setModele}
+          onEnter={r.chercher}
         />
         <SearchBar
           type="genre"
-          value={genre}
-          onChange={setGenre}
-          onEnter={chercher}
+          value={r.genre}
+          onChange={r.setGenre}
+          onEnter={r.chercher}
         />
-        {/* Bouton unique : lance la recherche (Entrée dans un champ fait pareil) */}
+        {/* ✅ corrigé : setImatriculation */}
+        <SearchBar
+          type="imatriculation"
+          value={r.imatriculation}
+          onChange={r.setImatriculation}
+          onEnter={r.chercher}
+        />
         <div>
-          <button onClick={chercher} style={{ padding: "0.5rem 1.5rem" }}>
+          <button onClick={r.chercher} style={{ padding: "0.5rem 1.5rem" }}>
             Chercher
           </button>
         </div>
       </div>
 
-      {/* Message d'erreur (affiché seulement s'il y en a une) */}
-      {erreur && <p style={{ color: "red" }}>{erreur}</p>}
+      {r.erreur && <p style={{ color: "red" }}>{r.erreur}</p>}
 
-      {/* Layout : liste 30% à gauche, détail 70% à droite */}
       <div style={{ display: "flex", gap: "1rem", alignItems: "flex-start" }}>
-        {/* Liste des résultats ; onSelect met à jour le vélo sélectionné */}
         <VeloList
-          resultats={resultats}
-          veloSelectionne={veloSelectionne}
-          onSelect={setVeloSelectionne}
+          resultats={r.resultats}
+          veloSelectionne={r.veloSelectionne}
+          onSelect={r.setVeloSelectionne}
         />
-        {/* Détail du vélo sélectionné */}
         <div style={{ width: "70%" }}>
-          <VeloDetail velo={veloSelectionne} />
+          <VeloDetail velo={r.veloSelectionne} />
         </div>
       </div>
     </div>
